@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Novi Meni — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container-md">
+  <div class="page-header">
+    <h1>Novi Meni</h1>
+    <p>Kreirajte stampani meni za vas restoran ili kafu</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('novi_meni') }}" id="meni-form">
+
+    <!-- Restoran info -->
+    <div class="card mb-16">
+      <div class="card-title">Podaci o restoranu</div>
+      <div class="form-group">
+        <label for="naziv_restorana">Naziv restorana / kafea *</label>
+        <input type="text" id="naziv_restorana" name="naziv_restorana" class="form-control"
+               placeholder="Restoran Kod Marka" required>
+      </div>
+      <div class="form-group">
+        <label for="podnaslov">Podnaslov / slogan <span class="text-muted">(opciono)</span></label>
+        <input type="text" id="podnaslov" name="podnaslov" class="form-control"
+               placeholder="Domaca kuhinja od 1998.">
+      </div>
+    </div>
+
+    <!-- Kategorije -->
+    <div class="card mb-16">
+      <div class="section-header">
+        <div class="card-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">
+          Kategorije i jela
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="dodajKategoriju()">
+          + Dodaj kategoriju
+        </button>
+      </div>
+      <div id="kategorije-container" class="mt-16"></div>
+    </div>
+
+    <div class="flex-between">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Nazad</a>
+      <button type="submit" class="btn">Kreiraj meni i preuzmi PDF</button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let katCount = 0;
+
+function dodajKategoriju() {
+  const container = document.getElementById('kategorije-container');
+  const ki = katCount++;
+  const div = document.createElement('div');
+  div.className = 'kat-block';
+  div.id = 'kat-' + ki;
+  div.innerHTML = `
+    <div class="kat-header">
+      <input type="text" name="kat_naziv_${ki}" class="form-control"
+             placeholder="npr. Hladna predjela, Rošilj, Deserti..." required>
+      <button type="button" class="btn btn-sm btn-danger"
+              onclick="ukloniKategoriju('kat-${ki}')">Ukloni</button>
+    </div>
+    <div class="items-block" id="items-${ki}">
+      <!-- stavke -->
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm mt-8"
+            onclick="dodajStavku(${ki})">+ Dodaj jelo</button>
+  `;
+  container.appendChild(div);
+  // Auto-add first item
+  dodajStavku(ki);
+}
+
+function ukloniKategoriju(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+const stavkaCounts = {};
+
+function dodajStavku(ki) {
+  if (!stavkaCounts[ki]) stavkaCounts[ki] = 0;
+  const si = stavkaCounts[ki]++;
+  const container = document.getElementById('items-' + ki);
+  const div = document.createElement('div');
+  div.id = `item-${ki}-${si}`;
+  div.style.cssText = 'background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:8px;';
+  div.innerHTML = `
+    <div class="form-row form-row-4" style="align-items:start">
+      <div>
+        <label style="font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px">Naziv jela *</label>
+        <input type="text" name="st_naziv_${ki}_${si}" class="form-control"
+               placeholder="Naziv jela" required>
+      </div>
+      <div style="grid-column:span 1">
+        <label style="font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px">Cena (RSD) *</label>
+        <input type="number" name="st_cena_${ki}_${si}" class="form-control"
+               placeholder="350" min="0" step="0.01" required>
+      </div>
+      <div style="grid-column:span 2">
+        <label style="font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:4px">Opis <span style="font-weight:400;text-transform:none">(opciono)</span></label>
+        <input type="text" name="st_opis_${ki}_${si}" class="form-control"
+               placeholder="Kratki opis jela...">
+      </div>
+      <div style="padding-top:22px">
+        <button type="button" class="btn btn-sm btn-danger"
+                onclick="ukloniStavku('item-${ki}-${si}')">✕</button>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+}
+
+function ukloniStavku(id) {
+  const el = document.getElementById(id);
+  if (el) el.remove();
+}
+
+// Start with one category
+dodajKategoriju();
+</script>
+{% endblock %}

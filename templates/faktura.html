@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Nova Faktura — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container-md">
+  <div class="page-header">
+    <h1>Nova Faktura</h1>
+    <p>Popunite podatke i preuzmite PDF odmah</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('nova_faktura') }}" id="faktura-form">
+
+    <!-- Faktura info -->
+    <div class="card mb-16">
+      <div class="card-title">Podaci o fakturi</div>
+      <div class="form-row form-row-3">
+        <div class="form-group">
+          <label for="broj_fakture">Broj fakture *</label>
+          <input type="text" id="broj_fakture" name="broj_fakture" class="form-control"
+                 placeholder="2026-001" required>
+        </div>
+        <div class="form-group">
+          <label for="datum">Datum *</label>
+          <input type="date" id="datum" name="datum" class="form-control"
+                 value="{{ today }}" required>
+        </div>
+        <div class="form-group">
+          <label for="rok_placanja">Rok placanja</label>
+          <input type="text" id="rok_placanja" name="rok_placanja" class="form-control"
+                 placeholder="npr. 07.04.2026.">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="nacin_placanja">Nacin placanja</label>
+        <input type="text" id="nacin_placanja" name="nacin_placanja" class="form-control"
+               placeholder="npr. Virmansko, Gotovina...">
+      </div>
+    </div>
+
+    <!-- Klijent -->
+    <div class="card mb-16">
+      <div class="card-title">Podaci o klijentu</div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="klijent_ime">Naziv klijenta / firme *</label>
+          <input type="text" id="klijent_ime" name="klijent_ime" class="form-control"
+                 placeholder="Klijent d.o.o." required>
+        </div>
+        <div class="form-group">
+          <label for="klijent_adresa">Adresa klijenta</label>
+          <input type="text" id="klijent_adresa" name="klijent_adresa" class="form-control"
+                 placeholder="Ulica i broj, Grad">
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="klijent_pib">PIB klijenta</label>
+          <input type="text" id="klijent_pib" name="klijent_pib" class="form-control"
+                 placeholder="123456789">
+        </div>
+        <div class="form-group">
+          <label for="klijent_maticni">Maticni br. klijenta</label>
+          <input type="text" id="klijent_maticni" name="klijent_maticni" class="form-control"
+                 placeholder="65883783">
+        </div>
+      </div>
+    </div>
+
+    <!-- Stavke -->
+    <div class="card mb-16">
+      <div class="section-header">
+        <div class="card-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">Stavke</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="dodajStavku()">
+          + Dodaj stavku
+        </button>
+      </div>
+
+      <div class="table-wrap mt-16">
+        <table class="stavke-table">
+          <thead>
+            <tr>
+              <th style="width:3%">Rb</th>
+              <th style="width:12%">Sifra</th>
+              <th style="width:35%">Naziv *</th>
+              <th style="width:12%">Kolicina</th>
+              <th style="width:10%">JM</th>
+              <th style="width:15%">Cena (RSD)</th>
+              <th style="width:10%">Ukupno</th>
+              <th style="width:3%"></th>
+            </tr>
+          </thead>
+          <tbody id="stavke-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="total-box">
+        <div class="total-row">
+          <span class="total-label">Ukupno bez PDV:</span>
+          <span class="total-value" id="total-bez-pdv">0,00 RSD</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">PDV (20%):</span>
+          <span class="total-value" id="total-pdv">0,00 RSD</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">UKUPNO ZA NAPLATU:</span>
+          <span class="total-value" id="total-sa-pdv">0,00 RSD</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Napomena -->
+    <div class="card mb-16">
+      <div class="card-title">Napomena</div>
+      <div class="form-group" style="margin-bottom:0">
+        <input type="text" id="napomena" name="napomena" class="form-control"
+               placeholder="npr. Obveznik nije u sistemu PDV-a. Dokument je vazeći bez pecata.">
+      </div>
+    </div>
+
+    <div class="flex-between">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">← Nazad</a>
+      <button type="submit" class="btn">Kreiraj fakturu i preuzmi PDF</button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let rowCount = 0;
+
+function dodajStavku(sifra='', naziv='', kolicina='1', jm='kom', cena='') {
+  const tbody = document.getElementById('stavke-tbody');
+  const i = rowCount++;
+  const tr = document.createElement('tr');
+  tr.id = 'row-' + i;
+  tr.innerHTML = `
+    <td style="text-align:center;color:var(--muted);font-size:.85rem">${rowCount}</td>
+    <td><input type="text" name="stavke_sifra[]" class="form-control"
+               placeholder="npr. 101" value="${sifra}"></td>
+    <td><input type="text" name="stavke_naziv[]" class="form-control"
+               placeholder="Naziv usluge ili proizvoda" value="${naziv}" required></td>
+    <td><input type="number" name="stavke_kolicina[]" class="form-control stavke-kol"
+               placeholder="1" value="${kolicina}" min="0" step="0.01"
+               oninput="izracunaj()" required></td>
+    <td><input type="text" name="stavke_jm[]" class="form-control"
+               placeholder="kom" value="${jm}" style="text-align:center"></td>
+    <td><input type="number" name="stavke_cena[]" class="form-control stavke-cena"
+               placeholder="0.00" value="${cena}" min="0" step="0.01"
+               oninput="izracunaj()" required></td>
+    <td><input type="text" class="form-control stavke-ukupno" readonly
+               style="background:var(--bg-alt);color:var(--muted);text-align:right" value="0,00"></td>
+    <td><button type="button" class="btn btn-sm btn-danger"
+                onclick="ukloniStavku('row-${i}')" style="padding:5px 8px">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+  izracunaj();
+}
+
+function ukloniStavku(id) {
+  const row = document.getElementById(id);
+  if (row) row.remove();
+  izracunaj();
+}
+
+function fmtRSD(val) {
+  return val.toLocaleString('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' RSD';
+}
+
+function izracunaj() {
+  let ukupno = 0;
+  document.querySelectorAll('#stavke-tbody tr').forEach(row => {
+    const kol  = parseFloat(row.querySelector('.stavke-kol')?.value  || 0);
+    const cena = parseFloat(row.querySelector('.stavke-cena')?.value || 0);
+    const red  = kol * cena;
+    ukupno += red;
+    const el = row.querySelector('.stavke-ukupno');
+    if (el) el.value = red.toLocaleString('sr-RS', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  });
+  const pdv   = ukupno * 0.20;
+  const total = ukupno + pdv;
+  document.getElementById('total-bez-pdv').textContent = fmtRSD(ukupno);
+  document.getElementById('total-pdv').textContent     = fmtRSD(pdv);
+  document.getElementById('total-sa-pdv').textContent  = fmtRSD(total);
+}
+
+dodajStavku();
+</script>
+{% endblock %}

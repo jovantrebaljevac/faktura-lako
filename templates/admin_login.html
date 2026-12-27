@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Admin Prijava — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container-sm">
+  <div class="card">
+    <div class="text-center mb-24">
+      <h1 style="font-size:1.5rem;font-weight:800;color:var(--accent)">Admin Panel</h1>
+      <p class="text-muted text-sm mt-4">Unesite administratorsku lozinku</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin_login') }}">
+      <div class="form-group">
+        <label for="password">Lozinka</label>
+        <input type="password" id="password" name="password" class="form-control"
+               placeholder="••••••••" required autofocus>
+      </div>
+      <button type="submit" class="btn w-full" style="justify-content:center">
+        Prijava
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-muted mt-16">
+      <a href="{{ url_for('index') }}">← Nazad na pocetnu</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

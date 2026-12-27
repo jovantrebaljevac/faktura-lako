@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header flex-between">
+    <div>
+      <h1>Zdravo, {{ current_user.ime.split()[0] }} 👋</h1>
+      <p>
+        {{ current_user.firma }} &nbsp;|&nbsp;
+        Plan: <span class="badge badge-{{ current_user.plan }}">{{ current_user.plan|upper }}</span>
+        &nbsp;Status: <span class="badge badge-{{ current_user.status }}">
+          {% if current_user.status == 'active' %}Aktivan
+          {% elif current_user.status == 'pending' %}Ceka aktivaciju
+          {% else %}Istekao{% endif %}
+        </span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="action-grid">
+    {% if current_user.status == 'active' %}
+    <a href="{{ url_for('nova_faktura') }}" class="action-card">
+      <span class="action-icon">🧾</span>
+      <h3>Nova Faktura</h3>
+      <p>Kreirajte i preuzmite PDF fakturu sa PDV-om</p>
+    </a>
+    {% else %}
+    <div class="action-card" style="opacity:.5;cursor:default">
+      <span class="action-icon">🧾</span>
+      <h3>Nova Faktura</h3>
+      <p>Dostupno nakon aktivacije naloga</p>
+    </div>
+    {% endif %}
+    <a href="{{ url_for('cenovnik') }}" class="action-card">
+      <span class="action-icon">💳</span>
+      <h3>Planovi i cene</h3>
+      <p>Pogledajte dostupne planove i uputstvo za uplatu</p>
+    </a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Ukupno faktura</div>
+      <div class="stat-value">{{ fakture|length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Vas plan</div>
+      <div class="stat-value" style="font-size:1.4rem">{{ current_user.plan|upper }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Status naloga</div>
+      <div class="stat-value" style="font-size:1.2rem">
+        {% if current_user.status == 'active' %}✅{% elif current_user.status == 'pending' %}⏳{% else %}❌{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Fakture table -->
+  <div class="card mb-24">
+    <div class="section-header">
+      <div class="card-title" style="margin-bottom:0;border-bottom:none;padding-bottom:0">
+        Fakture
+      </div>
+      {% if current_user.status == 'active' %}
+      <a href="{{ url_for('nova_faktura') }}" class="btn btn-sm">+ Nova faktura</a>
+      {% endif %}
+    </div>
+
+    {% if fakture %}
+    <div class="table-wrap mt-16">
+      <table>
+        <thead>
+          <tr>
+            <th>Broj</th>
+            <th>Klijent</th>
+            <th>Datum</th>
+            <th class="td-right">Ukupno sa PDV</th>
+            <th class="td-center">Akcije</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for f in fakture %}
+          <tr>
+            <td><strong>{{ f.broj_fakture }}</strong></td>
+            <td>{{ f.klijent_ime }}</td>
+            <td>{{ f.datum.strftime('%d.%m.%Y.') }}</td>
+            <td class="td-right"><strong>{{ '{:,.2f}'.format(f.ukupno_sa_pdv) }} RSD</strong></td>
+            <td class="td-center">
+              <div class="flex gap-8" style="justify-content:center">
+                <a href="{{ url_for('faktura_pdf', faktura_id=f.id) }}" class="btn btn-sm btn-success">
+                  ⬇ PDF
+                </a>
+                <form method="POST" action="{{ url_for('obrisi_fakturu', faktura_id=f.id) }}"
+                      onsubmit="return confirm('Obrisati fakturu {{ f.broj_fakture }}?')">
+                  <button type="submit" class="btn btn-sm btn-danger">Obrisi</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-sm mt-16">Nema kreiranih faktura.</p>
+    {% endif %}
+  </div>
+
+
+</div>
+{% endblock %}

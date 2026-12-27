@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header flex-between">
+    <div>
+      <h1>Admin Panel</h1>
+      <p>Upravljanje korisnicima i nalozima</p>
+    </div>
+    <a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">Odjava</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="admin-stats">
+    <div class="admin-stat">
+      <div class="n">{{ counts.total }}</div>
+      <div class="l">Ukupno korisnika</div>
+    </div>
+    <div class="admin-stat" style="border-top:3px solid var(--success)">
+      <div class="n" style="color:var(--success)">{{ counts.active }}</div>
+      <div class="l">Aktivnih</div>
+    </div>
+    <div class="admin-stat" style="border-top:3px solid #d97706">
+      <div class="n" style="color:var(--warning)">{{ counts.pending }}</div>
+      <div class="l">Ceka aktivaciju</div>
+    </div>
+    <div class="admin-stat" style="border-top:3px solid var(--danger)">
+      <div class="n" style="color:var(--danger)">{{ counts.expired }}</div>
+      <div class="l">Istekao nalog</div>
+    </div>
+  </div>
+
+  <!-- Users table -->
+  <div class="card">
+    <div class="card-title">Korisnici</div>
+    {% if users %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Korisnik</th>
+            <th>Firma / PIB</th>
+            <th>Email</th>
+            <th class="td-center">Status</th>
+            <th class="td-center">Plan</th>
+            <th>Registrovan</th>
+            <th class="td-center">Akcije</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>
+              <strong>{{ u.ime }}</strong>
+              {% if u.telefon %}<br><span class="text-muted text-sm">{{ u.telefon }}</span>{% endif %}
+            </td>
+            <td>
+              {{ u.firma }}<br>
+              <span class="text-muted text-sm">PIB: {{ u.pib }}</span>
+            </td>
+            <td>{{ u.email }}</td>
+            <td class="td-center">
+              <span class="badge badge-{{ u.status }}">
+                {% if u.status == 'active' %}Aktivan
+                {% elif u.status == 'pending' %}Pending
+                {% else %}Istekao{% endif %}
+              </span>
+            </td>
+            <td class="td-center">
+              <span class="badge badge-{{ u.plan }}">{{ u.plan|upper }}</span>
+            </td>
+            <td class="text-sm text-muted">{{ u.created_at.strftime('%d.%m.%Y.') }}</td>
+            <td>
+              <div class="flex gap-8" style="justify-content:center;flex-wrap:wrap">
+                {% if u.status != 'active' %}
+                <form method="POST" action="{{ url_for('aktiviraj', user_id=u.id) }}">
+                  <select name="plan" class="form-control" style="padding:4px 8px;font-size:.8rem;width:auto;display:inline-block;margin-bottom:4px">
+                    <option value="basic">Basic</option>
+                    <option value="pro">Pro</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-success">Aktiviraj</button>
+                </form>
+                {% endif %}
+                {% if u.status == 'active' %}
+                <form method="POST" action="{{ url_for('deaktiviraj', user_id=u.id) }}"
+                      onsubmit="return confirm('Deaktivirati {{ u.email }}?')">
+                  <button type="submit" class="btn btn-sm btn-danger">Deaktiviraj</button>
+                </form>
+                {% endif %}
+                {% if u.status == 'expired' %}
+                <form method="POST" action="{{ url_for('set_pending', user_id=u.id) }}">
+                  <button type="submit" class="btn btn-sm btn-ghost">Na pending</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted text-sm">Nema registrovanih korisnika.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

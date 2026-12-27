@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}FakturaLako — Fakture i Meni za mala preduzeca{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <h1>Fakture i Meni<br>za vas biznis</h1>
+  <p>Profesionalni PDF dokumenti za mala preduzeca i restorane u Srbiji. Brzo, jednostavno, bez komplikovane obuke.</p>
+  <div class="hero-cta">
+    <a href="{{ url_for('register') }}" class="btn">Registrujte se besplatno</a>
+    <a href="{{ url_for('cenovnik') }}" class="btn btn-outline">Pogledajte planove</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="text-center mb-24 mt-32">
+    <h2 style="font-size:1.5rem;font-weight:800;color:var(--accent)">Sta nudimo?</h2>
+    <p class="text-muted mt-8">Sve sto vam treba za svakodnevno poslovanje</p>
+  </div>
+
+  <div class="features">
+    <div class="feature-card">
+      <span class="feature-icon">🧾</span>
+      <h3>Generator Faktura</h3>
+      <p>Kreirajte profesionalne fakture sa automatskim racunanjem PDV-a (20%). Preuzmite PDF odmah.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📊</span>
+      <h3>Istorija dokumenata</h3>
+      <p>Sve vase fakture i meniji su sacuvani. Preuzmite bilo koji dokument ponovo u bilo kom trenutku.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">⚡</span>
+      <h3>Brzo i jednostavno</h3>
+      <p>Bez instalacije softvera, bez komplikovane obuke. Radi direktno u pregledacu.</p>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin:60px 0 40px;">
+    <h2 style="font-size:1.4rem;font-weight:800;color:var(--accent);margin-bottom:8px">Pocnite danas</h2>
+    <p class="text-muted mb-16">Registracija je besplatna. Nalog aktivira administrator.</p>
+    <a href="{{ url_for('register') }}" class="btn">Kreirajte nalog</a>
+    <span class="text-muted" style="margin:0 12px">ili</span>
+    <a href="{{ url_for('login') }}" class="btn btn-ghost">Prijavite se</a>
+  </div>
+</div>
+{% endblock %}

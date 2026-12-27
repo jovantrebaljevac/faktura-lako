@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Cenovnik — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header text-center">
+    <h1>Planovi i cene</h1>
+    <p>Jednostavne cene bez skrivenih troskova</p>
+  </div>
+
+  <div class="pricing-grid">
+    <!-- Osnovni plan -->
+    <div class="plan-card">
+      <div class="plan-name">Osnovni</div>
+      <div class="plan-price">5€ <span>/ mesec</span></div>
+      <ul class="plan-features">
+        <li>Do 20 faktura mesecno</li>
+        <li>Generator PDF faktura</li>
+        <li>Automatski PDV (20%)</li>
+        <li>Istorija dokumenata</li>
+        <li>Email podrska</li>
+      </ul>
+      {% if current_user.is_authenticated %}
+        {% if current_user.plan == 'basic' and current_user.status == 'active' %}
+          <button class="btn w-full" style="justify-content:center;opacity:.6;cursor:default" disabled>
+            Vas trenutni plan
+          </button>
+        {% else %}
+          <a href="#uplata" class="btn btn-outline w-full" style="justify-content:center">
+            Izaberi Osnovni
+          </a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-outline w-full" style="justify-content:center">
+          Registrujte se
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Pro plan -->
+    <div class="plan-card featured">
+      <div class="plan-badge">Preporuceno</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">10€ <span>/ mesec</span></div>
+      <ul class="plan-features">
+        <li>Neogranicen broj faktura</li>
+        <li>Generator PDF faktura</li>
+        <li>Automatski PDV (20%)</li>
+        <li>Istorija dokumenata</li>
+        <li>Prioritetna podrska</li>
+      </ul>
+      {% if current_user.is_authenticated %}
+        {% if current_user.plan == 'pro' and current_user.status == 'active' %}
+          <button class="btn w-full" style="justify-content:center;opacity:.6;cursor:default" disabled>
+            Vas trenutni plan
+          </button>
+        {% else %}
+          <a href="#uplata" class="btn w-full" style="justify-content:center">
+            Izaberi Pro
+          </a>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn w-full" style="justify-content:center">
+          Registrujte se
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Uputstvo za uplatu -->
+  <div class="container-md" style="padding-left:0;padding-right:0">
+    <div class="payment-box mt-32" id="uplata">
+      <h4>Kako da aktivirate nalog?</h4>
+      <p><strong>Korak 1</strong> — Registrujte se na FakturaLako (ako vec niste)</p>
+      <p><strong>Korak 2</strong> — Uplatite iznos plana na sledeci racun:</p>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0;font-size:.9rem;">
+        <div style="margin-bottom:6px">
+          <span class="text-muted">Primalac:</span>
+          <strong style="margin-left:8px">FakturaLako d.o.o.</strong>
+        </div>
+        <div style="margin-bottom:6px">
+          <span class="text-muted">Broj racuna:</span>
+          <code style="margin-left:8px">160-0000000000000-00</code>
+        </div>
+        <div style="margin-bottom:6px">
+          <span class="text-muted">Poziv na broj:</span>
+          <code style="margin-left:8px">vasa@email.com</code>
+        </div>
+        <div>
+          <span class="text-muted">Svrha uplate:</span>
+          <strong style="margin-left:8px">FakturaLako — Osnovni / Pro plan</strong>
+        </div>
+      </div>
+      <p><strong>Korak 3</strong> — Posaljite potvrdu uplate na
+        <strong>podrska@fakturalako.rs</strong>
+        ili kontaktirajte administratora.
+      </p>
+      <p style="margin-top:12px"><strong>Korak 4</strong> — Administrator ce aktivirati vas nalog u roku od 24h.</p>
+    </div>
+
+    <div class="payment-box mt-16" style="background:var(--accent-pale)">
+      <h4>Cesta pitanja</h4>
+      <p style="margin-top:8px"><strong>Da li postoji besplatni probni period?</strong></p>
+      <p>Trenutno ne nudimo probni period, ali mozete kontaktirati administratora za demonstraciju.</p>
+      <p style="margin-top:12px"><strong>Koji su nacini placanja?</strong></p>
+      <p>Prihvatamo uplate na tekuci racun (virmansko placanje). Racun u evrima po srednjem kursu NBS.</p>
+      <p style="margin-top:12px"><strong>Kako otkazati pretplatu?</strong></p>
+      <p>Posaljite email na podrska@fakturalako.rs i deaktiviramo vas nalog u roku od 24h.</p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

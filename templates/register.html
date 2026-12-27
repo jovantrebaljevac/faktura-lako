@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Registracija — FakturaLako{% endblock %}
+
+{% block content %}
+<div class="container-md">
+  <div class="card">
+    <div class="text-center mb-24">
+      <h1 style="font-size:1.5rem;font-weight:800;color:var(--accent)">Kreirajte nalog</h1>
+      <p class="text-muted text-sm mt-4">Nakon registracije, administrator ce aktivirati vas nalog</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <p class="section-label">Licni podaci</p>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="ime">Ime i prezime *</label>
+          <input type="text" id="ime" name="ime" class="form-control"
+                 placeholder="Marko Markovic" required>
+        </div>
+        <div class="form-group">
+          <label for="telefon">Telefon</label>
+          <input type="text" id="telefon" name="telefon" class="form-control"
+                 placeholder="+381 60 000 0000">
+        </div>
+      </div>
+
+      <p class="section-label">Podaci o firmi</p>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="firma">Naziv firme *</label>
+          <input type="text" id="firma" name="firma" class="form-control"
+                 placeholder="Moja Firma d.o.o." required>
+        </div>
+        <div class="form-group">
+          <label for="pib">PIB *</label>
+          <input type="text" id="pib" name="pib" class="form-control"
+                 placeholder="123456789" required>
+        </div>
+      </div>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="maticni_broj">Maticni broj</label>
+          <input type="text" id="maticni_broj" name="maticni_broj" class="form-control"
+                 placeholder="65883783">
+        </div>
+        <div class="form-group">
+          <label for="tekuci_racun">Tekuci racun</label>
+          <input type="text" id="tekuci_racun" name="tekuci_racun" class="form-control"
+                 placeholder="160-0000000000000-00">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="adresa">Adresa firme *</label>
+        <input type="text" id="adresa" name="adresa" class="form-control"
+               placeholder="Ulica i broj, Grad" required>
+      </div>
+
+      <p class="section-label">Podaci za prijavu</p>
+      <div class="form-row form-row-2">
+        <div class="form-group">
+          <label for="email">Email adresa *</label>
+          <input type="email" id="email" name="email" class="form-control"
+                 placeholder="vasa@email.com" required>
+        </div>
+        <div class="form-group">
+          <label for="password">Lozinka *</label>
+          <input type="password" id="password" name="password" class="form-control"
+                 placeholder="Min. 6 karaktera" required minlength="6">
+        </div>
+      </div>
+
+      <button type="submit" class="btn w-full" style="justify-content:center;margin-top:8px">
+        Registrujte se
+      </button>
+    </form>
+
+    <p class="text-center text-sm text-muted mt-16">
+      Vec imate nalog? <a href="{{ url_for('login') }}">Prijavite se</a>
+    </p>
+  </div>
+</div>
+{% endblock %}
